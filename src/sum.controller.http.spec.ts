@@ -19,6 +19,11 @@ describe('GET /sum (HTTP)', () => {
     await app.close();
   });
 
+  it('returns 0.3 for 0.1 + 0.2', async () => {
+    const res = await request(app.getHttpServer()).get('/sum?a=0.1&b=0.2').expect(200);
+    expect(res.text).toBe('{"result":0.3}');
+  });
+
   it('returns 200 with the sum', async () => {
     const res = await request(app.getHttpServer()).get('/sum?a=1&b=2').expect(200);
     expect(res.body).toEqual({ result: 3 });
