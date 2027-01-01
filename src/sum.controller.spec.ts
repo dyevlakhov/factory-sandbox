@@ -8,6 +8,10 @@ describe('SumController', () => {
     expect(controller.sum('1', '2')).toEqual({ result: 3 });
   });
 
+  it('returns 0 for a=0 and b=0', () => {
+    expect(controller.sum('0', '0')).toEqual({ result: 0 });
+  });
+
   it('supports decimals and negatives', () => {
     expect(controller.sum('-1.5', '0.5')).toEqual({ result: -1 });
   });
