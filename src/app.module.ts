@@ -3,6 +3,8 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { HealthController } from './health.controller.js';
+import { NotesController } from './notes.controller.js';
+import { NotesService } from './notes.service.js';
 import { SumController } from './sum.controller.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -18,7 +20,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'factory-sandbox',
     }),
   ],
-  controllers: [AppController, HealthController, SumController],
-  providers: [AppService],
+  controllers: [
+    AppController,
+    HealthController,
+    SumController,
+    NotesController,
+  ],
+  providers: [AppService, NotesService],
 })
 export class AppModule {}
