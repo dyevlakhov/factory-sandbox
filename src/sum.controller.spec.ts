@@ -12,6 +12,11 @@ describe('SumController', () => {
     expect(controller.sum('-1.5', '0.5')).toEqual({ result: -1 });
   });
 
+  it('throws 400 when the sum overflows', () => {
+    const big = '1' + '0'.repeat(308);
+    expect(() => controller.sum(big, big)).toThrow(BadRequestException);
+  });
+
   it.each([
     [undefined, '2'],
     ['1', undefined],
@@ -22,6 +27,9 @@ describe('SumController', () => {
     ['1', '  '],
     ['Infinity', '1'],
     ['NaN', '1'],
+    ['0x10', '1'],
+    ['1e3', '1'],
+    [' 1 ', '1'],
   ])('throws 400 for a=%s b=%s', (a, b) => {
     expect(() => controller.sum(a, b)).toThrow(BadRequestException);
   });
