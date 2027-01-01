@@ -33,6 +33,7 @@ jobs:
           include_comments_by_actor: ${{ github.repository_owner }}
           claude_args: |
             --max-turns 30
+            --model sonnet
             --allowedTools "Bash(npm run lint),Bash(npx tsc --noEmit),Bash(npm test)"
             --append-system-prompt "Implement the issue with tests. Run lint, tsc and tests before pushing. Never edit .github, CLAUDE.md or AGENTS.md."
 
