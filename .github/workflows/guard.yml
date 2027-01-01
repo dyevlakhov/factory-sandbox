@@ -1,0 +1,27 @@
+name: Guard
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  guard:
+    if: startsWith(github.head_ref, 'claude/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block protected files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PROTECTED: '^(\.github/|\.claude/|\.agents/|(.*/)?(CLAUDE|AGENTS)\.md$|package(-lock)?\.json$|tsconfig.*\.json$|vitest\.config.*|\.oxlintrc\.json$)'
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -E "$PROTECTED" <<< "$files"; then
+            echo "::error::Agent PR changes protected files"
+            exit 1
+          fi
