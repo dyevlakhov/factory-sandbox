@@ -1,0 +1,38 @@
+name: Fix
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: fix-pr-${{ github.event.issue.number }}
+
+jobs:
+  fix:
+    if: >-
+      github.event.issue.pull_request &&
+      contains(github.event.comment.body, '@claude') &&
+      github.event.comment.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          include_comments_by_actor: ${{ github.repository_owner }},claude[bot]
+          claude_args: |
+            --model sonnet
+            --max-turns 30
+            --allowedTools "Bash(npm run lint),Bash(npx tsc --noEmit),Bash(npm test)"
+            --append-system-prompt "Fix only what the comment asks for, with tests. Run lint, tsc and tests before pushing. Never edit .github, CLAUDE.md or AGENTS.md."
