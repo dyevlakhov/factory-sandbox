@@ -32,10 +32,11 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          persist-credentials: false
           allowed_bots: claude[bot]
           prompt: |
             REPO: ${{ github.repository }}
